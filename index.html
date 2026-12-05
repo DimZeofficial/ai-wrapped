@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="See your year across ChatGPT, Claude, Gemini, and OpenCode. Build your recap privately in your browser.">
+<meta name="theme-color" content="#f8f7fb">
+<title>AI Wrapped — Your year in prompts</title>
+<style>
+:root{color-scheme:light;--base:#f8f7fb;--surface:#fff;--line:#ddd7e8;--ink:#181328;--muted:#574e68;--action:#211735;--focus:#7143b1;--ease:cubic-bezier(.22,.75,.22,1);font:1rem/1.5 system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--base)}
+::selection{background:var(--action);color:#fff}
+:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+a{color:#613a98;text-underline-offset:.2em}
+button,input,textarea,select{font:inherit}
+button,select{cursor:pointer}
+button{color:#fff;background:var(--action);border:1px solid transparent;border-radius:8px;min-height:44px;padding:.65rem 1rem;font-weight:720;transition:background .18s ease,transform .2s var(--ease),border-color .18s ease}
+button:hover{background:#42295e}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:not-allowed}#generate:disabled{cursor:wait}
+.secondary{background:transparent;color:inherit;border-color:var(--line)}
+.secondary:hover{background:#eee7f9;border-color:#9f8bb8}
+p,h1,h2,h3{margin:0}
+main,.topbar{width:min(100% - 3rem,70rem);margin-inline:auto}
+.topbar{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.wordmark{font-size:1.04rem;font-weight:800;letter-spacing:-.03em}
+.privacy{display:inline-flex;align-items:center;gap:.45rem;color:var(--muted);font-size:.82rem}
+.privacy::before{content:"";width:.44rem;height:.44rem;border-radius:50%;background:#43784f}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;min-height:340px;overflow:hidden;border-radius:16px;background:#eee6fb;position:relative;isolation:isolate}
+.hero-copy{align-self:center;z-index:1;padding:2.5rem 1.25rem 2.5rem 3.2rem}
+h1{font-size:clamp(3rem,8vw,5.75rem);letter-spacing:-.04em;line-height:.98;font-weight:850;max-width:11ch;text-wrap:balance}
+.hero p{margin-top:1.2rem;max-width:38ch;color:#3e2d55;font-size:1.05rem}
+.hero-art{position:relative;overflow:hidden;min-width:0}
+.hero-art::before,.hero-art::after{content:"";position:absolute;aspect-ratio:1;border-radius:50%;width:clamp(18rem,39vw,31rem);top:50%;left:47%;transform:translate(-50%,-50%) rotate(-24deg)}
+.hero-art::before{background:repeating-radial-gradient(circle,#daee91 0 13px,#f2ebff 14px 29px);clip-path:polygon(0 0,100% 0,100% 52%,0 52%)}
+.hero-art::after{background:repeating-radial-gradient(circle,#c5aaee 0 13px,#f2ebff 14px 29px);clip-path:polygon(0 54%,100% 54%,100% 100%,0 100%);translate:13px 10px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,4.25rem);margin:2.65rem 0 3rem;align-items:start}
+h2{font-size:1.65rem;letter-spacing:-.032em;line-height:1.2}
+h3{font-size:1.05rem;letter-spacing:-.012em}
+.intro,.small,.provider-help,#coverage{color:var(--muted)}
+.intro{margin:.45rem 0 1.2rem}
+.provider-list{display:grid}
+.provider{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.3rem 1rem;padding:1rem 0;border-top:1px solid var(--line);min-width:0}
+.provider-name{display:flex;align-items:center;gap:.65rem;font-weight:760}
+.provider-logo{width:24px;height:24px;object-fit:contain;flex:none}
+.provider-help,.file-state{grid-column:1;font-size:.81rem}
+.file-state{color:var(--action);overflow-wrap:anywhere}
+.file-state:empty{display:none}
+.file-control{grid-row:1 / span 2;grid-column:2;display:grid;width:7.25rem}
+.file-control>*{grid-area:1/1}
+.file-control input{width:100%;height:100%;min-width:0;opacity:0;z-index:1;cursor:pointer}
+.file-control span{border:1px solid var(--line);border-radius:8px;padding:.55rem .75rem;min-height:44px;display:grid;place-items:center;font-size:.84rem;font-weight:700;transition:background .2s ease,border-color .2s ease}
+.file-control:hover span{background:#eee7f9;border-color:#9f8bb8}
+.file-control:focus-within span{outline:2px solid var(--focus);outline-offset:3px}
+.settings{background:var(--surface);border:1px solid var(--line);padding:1.35rem;border-radius:14px}
+.year-label{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:1.05rem 0}
+input[type=number],select,textarea{border:1px solid #a99cb8;border-radius:8px;background:#fff;color:var(--ink);padding:.55rem .65rem}
+input[type=number]{width:9ch;font-variant-numeric:tabular-nums}
+.settings button{width:100%}
+.settings .secondary{margin-top:.55rem}
+.settings .small{margin-top:1rem}
+.small{font-size:.82rem}
+.prompt-panel{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.85rem 0}
+summary{cursor:pointer;font-size:.91rem;font-weight:700;min-height:28px}
+.prompt-panel p{margin:.65rem 0}
+.prompt-fields{display:grid;gap:.65rem;margin:.75rem 0}
+.prompt-fields label{font-size:.84rem}
+.prompt-fields textarea{width:100%;margin-top:.3rem;display:block;font: .8rem/1.5 ui-monospace,monospace;resize:vertical}
+::placeholder{color:#6f637b}
+#status:empty{display:none}
+#status{margin-top:1rem}
+.error{color:#9b3024}
+#results{border-top:1px solid var(--line);padding:2rem 0 3rem}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin:.75rem 0 1.3rem}
+.actions h2{margin-right:auto}
+.actions label{display:flex;align-items:center;gap:.55rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:1rem;border-block:1px solid var(--line);padding:1rem 0}
+.stats strong{display:block;font-size:2.25rem;line-height:1.2;letter-spacing:-.035em;color:var(--action);font-variant-numeric:tabular-nums}
+.stats span{color:var(--muted);font-size:.9rem}
+.panel{padding:1.25rem 0;border-bottom:1px solid var(--line)}
+.panel h3{margin-bottom:.75rem}
+#breakdown p{margin:.65rem 0 .28rem}
+.bar{height:8px;background:#e8e2ef;border-radius:6px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);transform-origin:left;animation:fill .55s var(--ease) both}
+@keyframes fill{from{transform:scaleX(0)}}
+.days{display:grid;grid-template-rows:repeat(7,10px);grid-auto-flow:column;grid-auto-columns:10px;gap:3px;overflow:auto;padding-bottom:8px}
+.day{width:10px;height:10px;border-radius:2px;background:#e6dfed}
+#coverage{margin-top:.6rem;overflow-wrap:anywhere}
+dialog{background:#5b37a7;color:#fff4ff;width:min(92vw,34rem);max-height:90dvh;border:0;border-radius:16px;padding:1.2rem;box-shadow:0 20px 70px #100a22a0}
+dialog::backdrop{background:#100b1be0}
+.story-chrome{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.story-chrome p{color:#fff4ff;font-size:.86rem}
+dialog button:not(.secondary){background:#e4ff91;color:#211735}
+dialog button:not(.secondary):hover{background:#f1ffc4}
+dialog .secondary{border-color:#efe4ff9b}
+dialog .secondary:hover{background:#ffffff22;border-color:#fff}
+.story-slide{display:flex;min-height:clamp(200px,44vh,360px);flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(1rem,5vw,2.1rem);gap:1rem}
+.story-slide strong{font-size:clamp(2.5rem,10vw,5.5rem);line-height:1;letter-spacing:-.04em;overflow-wrap:anywhere;max-width:100%;color:#e4ff91}
+.story-slide p{max-width:30ch;color:#fff4ff}
+.story-nav{display:flex;justify-content:space-between;gap:.75rem}
+@media(max-width:700px){main,.topbar{width:calc(100% - 2rem)}.topbar{min-height:58px}.hero{min-height:0;grid-template-columns:1fr}.hero-copy{padding:1.65rem 1.45rem 1rem}.hero-art{height:115px}.hero-art::before,.hero-art::after{top:110%;left:65%}.workspace{grid-template-columns:1fr;gap:1.5rem;margin-top:1.8rem}.settings{max-width:none}.actions h2{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="topbar"><span class="wordmark">AI Wrapped</span><span class="privacy">Files stay in this browser</span></div>
+<main>
+<header class="hero"><div class="hero-copy"><h1>Your year in prompts.</h1><p>See how you used ChatGPT, Claude, Gemini, and OpenCode, all in one recap.</p></div><div class="hero-art" aria-hidden="true"></div></header>
+<form id="imports" class="workspace">
+<section aria-labelledby="imports-title">
+<h2 id="imports-title">Add your activity</h2><p class="intro">Choose exports from any assistant you used.</p>
+<div class="provider-list">
+<div class="provider" style="--accent:#94efd1">
+<label class="provider-name" for="chatgpt"><img class="provider-logo" src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMjExNzM1IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGhlaWdodD0iMWVtIiBzdHlsZT0iZmxleDpub25lO2xpbmUtaGVpZ2h0OjEiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjFlbSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+T3BlbkFJPC90aXRsZT48cGF0aCBkPSJNOS4yMDUgOC42NTh2LTIuMjZjMC0uMTkuMDcyLS4zMzMuMjM4LS40MjhsNC41NDMtMi42MTZjLjYxOS0uMzU3IDEuMzU2LS41MjMgMi4xMTctLjUyMyAyLjg1NCAwIDQuNjYyIDIuMjEyIDQuNjYyIDQuNTY2IDAgLjE2NyAwIC4zNTctLjAyNC41NDdsLTQuNzEtMi43NTlhLjc5Ny43OTcgMCAwMC0uODU2IDBsLTUuOTcgMy40NzN6bTEwLjYwOSA4LjhWMTIuMDZjMC0uMzMzLS4xNDMtLjU3LS40MjktLjczN2wtNS45Ny0zLjQ3MyAxLjk1LTEuMTE4YS40MzMuNDMzIDAgMDEuNDc2IDBsNC41NDMgMi42MTdjMS4zMDkuNzYgMi4xODkgMi4zNzggMi4xODkgMy45NDggMCAxLjgwOC0xLjA3IDMuNDczLTIuNzYgNC4xNjN6TTcuODAyIDEyLjcwM2wtMS45NS0xLjE0MmMtLjE2Ny0uMDk1LS4yMzktLjIzOC0uMjM5LS40MjhWNS44OTljMC0yLjU0NSAxLjk1LTQuNDcyIDQuNTkxLTQuNDcyIDEgMCAxLjkyNy4zMzMgMi43MTIuOTI4TDguMjMgNS4wNjdjLS4yODUuMTY2LS40MjguNDA0LS40MjguNzM3djYuODk4ek0xMiAxNS4xMjhsLTIuNzk1LTEuNTd2LTMuMzNMMTIgOC42NThsMi43OTUgMS41N3YzLjMzTDEyIDE1LjEyOHptMS43OTYgNy4yM2MtMSAwLTEuOTI3LS4zMzItMi43MTItLjkyN2w0LjY4Ni0yLjcxMmMuMjg1LS4xNjYuNDI4LS40MDQuNDI4LS43Mzd2LTYuODk4bDEuOTc0IDEuMTQyYy4xNjcuMDk1LjIzOC4yMzguMjM4LjQyOHY1LjIzM2MwIDIuNTQ1LTEuOTc0IDQuNDcyLTQuNjE0IDQuNDcyem0tNS42MzctNS4zMDNsLTQuNTQ0LTIuNjE3Yy0xLjMwOC0uNzYxLTIuMTg4LTIuMzc4LTIuMTg4LTMuOTQ4QTQuNDgyIDQuNDgyIDAgMDE0LjIxIDYuMzI3djUuNDIzYzAgLjMzMy4xNDMuNTcxLjQyOC43MzhsNS45NDcgMy40NDktMS45NSAxLjExOGEuNDMyLjQzMiAwIDAxLS40NzYgMHptLS4yNjIgMy45Yy0yLjY4OCAwLTQuNjYyLTIuMDIxLTQuNjYyLTQuNTE5IDAtLjE5LjAyNC0uMzguMDQ3LS41N2w0LjY4NiAyLjcxYy4yODYuMTY3LjU3MS4xNjcuODU2IDBsNS45Ny0zLjQ0OHYyLjI2YzAgLjE5LS4wNy4zMzMtLjIzNy40MjhsLTQuNTQzIDIuNjE2Yy0uNjE5LjM1Ny0xLjM1Ni41MjMtMi4xMTcuNTIzem01Ljg5OSAyLjgzYTUuOTQ3IDUuOTQ3IDAgMDA1LjgyNy00Ljc1NkMyMi4yODcgMTguMzM5IDI0IDE1Ljg0IDI0IDEzLjI5NmMwLTEuNjY1LS43MTMtMy4yODItMS45OTgtNC40NDguMTE5LS41LjE5LS45OTkuMTktMS40OTggMC0zLjQwMS0yLjc1OS01Ljk0Ny01Ljk0Ni01Ljk0Ny0uNjQyIDAtMS4yNi4wOTUtMS44OC4zMUE1Ljk2MiA1Ljk2MiAwIDAwMTAuMjA1IDBhNS45NDcgNS45NDcgMCAwMC01LjgyNyA0Ljc1N0MxLjcxMyA1LjQ0NyAwIDcuOTQ1IDAgMTAuNDljMCAxLjY2Ni43MTMgMy4yODMgMS45OTggNC40NDgtLjExOS41LS4xOSAxLS4xOSAxLjQ5OSAwIDMuNDAxIDIuNzU5IDUuOTQ2IDUuOTQ2IDUuOTQ2LjY0MiAwIDEuMjYtLjA5NSAxLjg4LS4zMDlhNS45NiA1Ljk2IDAgMDA0LjE2MiAxLjcxM3oiPjwvcGF0aD48L3N2Zz4=" alt="" width="24" height="24">ChatGPT</label>
+<div class="file-control"><input aria-label="ChatGPT files" aria-describedby="chatgpt-help" type="file" id="chatgpt" accept=".zip,.json" multiple><span aria-hidden="true">Choose files</span></div>
+<div class="provider-help" id="chatgpt-help">Export ZIP, conversations JSON, or Wrapped JSON</div><div class="file-state" id="chatgpt-state" role="status"></div>
+</div>
+<div class="provider" style="--accent:#ffc09c">
+<label class="provider-name" for="claude"><img class="provider-logo" src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkNsYXVkZTwvdGl0bGU+PHBhdGggZD0iTTQuNzA5IDE1Ljk1NWw0LjcyLTIuNjQ3LjA4LS4yMy0uMDgtLjEyOEg5LjJsLS43OS0uMDQ4LTIuNjk4LS4wNzMtMi4zMzktLjA5Ny0yLjI2Ni0uMTIyLS41NzEtLjEyMUwwIDExLjc4NGwuMDU1LS4zNTIuNDgtLjMyMS42ODYuMDYgMS41Mi4xMDMgMi4yNzguMTU4IDEuNjUyLjA5NyAyLjQ0OS4yNTVoLjM4OWwuMDU1LS4xNTctLjEzNC0uMDk4LS4xMDMtLjA5Ny0yLjM1OC0xLjU5Ni0yLjU1Mi0xLjY4OC0xLjMzNi0uOTcyLS43MjQtLjQ5MS0uMzY0LS40NjItLjE1OC0xLjAwOC42NTYtLjcyMi44ODEuMDYuMjI1LjA2MS44OTMuNjg2IDEuOTA4IDEuNDc2IDIuNDkxIDEuODMzLjM2NS4zMDQuMTQ1LS4xMDMuMDE5LS4wNzMtLjE2NC0uMjc0LTEuMzU1LTIuNDQ2LTEuNDQ2LTIuNDktLjY0NC0xLjAzMi0uMTctLjYxOWEyLjk3IDIuOTcgMCAwMS0uMTA0LS43MjlMNi4yODMuMTM0IDYuNjk2IDBsLjk5Ni4xMzQuNDIuMzY0LjYyIDEuNDE0IDEuMDAyIDIuMjI5IDEuNTU1IDMuMDMuNDU2Ljg5OC4yNDMuODMyLjA5MS4yNTVoLjE1OFY5LjAxbC4xMjgtMS43MDYuMjM3LTIuMDk1LjIzLTIuNjk1LjA4LS43Ni4zNzYtLjkxLjc0Ny0uNDkyLjU4NC4yOC40OC42ODUtLjA2Ny40NDQtLjI4NiAxLjg1MS0uNTU5IDIuOTAzLS4zNjQgMS45NDJoLjIxMmwuMjQzLS4yNDIuOTg1LTEuMzA2IDEuNjUyLTIuMDY0LjczLS44Mi44NS0uOTA0LjU0Ny0uNDMxaDEuMDMzbC43NiAxLjEyOS0uMzQgMS4xNjYtMS4wNjQgMS4zNDctLjg4MSAxLjE0Mi0xLjI2NCAxLjctLjc5IDEuMzYuMDczLjExLjE4OC0uMDIgMi44NTYtLjYwNiAxLjU0My0uMjggMS44NDEtLjMxNS44MzMuMzg4LjA5MS4zOTUtLjMyOC44MDctMS45NjkuNDg2LTIuMzA5LjQ2Mi0zLjQzOS44MTMtLjA0Mi4wMy4wNDkuMDYxIDEuNTQ5LjE0Ni42NjIuMDM2aDEuNjIybDMuMDIuMjI1Ljc5LjUyMi40NzQuNjM4LS4wNzkuNDg1LTEuMjE1LjYyLTEuNjQtLjM4OS0zLjgyOS0uOTEtMS4zMTItLjMyOWgtLjE4MnYuMTFsMS4wOTMgMS4wNjggMi4wMDYgMS44MSAyLjUwOSAyLjMzLjEyNy41NzgtLjMyMi40NTUtLjM0LS4wNDktMi4yMDUtMS42NTctLjg1MS0uNzQ3LTEuOTI2LTEuNjJoLS4xMjh2LjE3bC40NDQuNjQ5IDIuMzQ1IDMuNTIxLjEyMiAxLjA4LS4xNy4zNTMtLjYwOC4yMTMtLjY2OC0uMTIyLTEuMzc0LTEuOTI1LTEuNDE1LTIuMTY3LTEuMTQzLTEuOTQzLS4xNC4wOC0uNjc0IDcuMjU0LS4zMTYuMzctLjcyOS4yOC0uNjA3LS40NjEtLjMyMi0uNzQ3LjMyMi0xLjQ3Ni4zODktMS45MjQuMzE1LTEuNTMuMjg2LTEuOS4xNy0uNjMyLS4wMTItLjA0Mi0uMTQuMDE4LTEuNDM0IDEuOTY3LTIuMTggMi45NDUtMS43MjYgMS44NDUtLjQxNC4xNjQtLjcxNy0uMzcuMDY3LS42NjIuNDAxLS41ODkgMi4zODgtMy4wMzYgMS40NC0xLjg4Mi45My0xLjA4Ni0uMDA2LS4xNThoLS4wNTVMNC4xMzIgMTguNTZsLTEuMTMuMTQ2LS40ODctLjQ1Ni4wNjEtLjc0Ni4yMzEtLjI0MyAxLjkwOC0xLjMxMi0uMDA2LjAwNnoiIGZpbGw9IiNEOTc3NTciIGZpbGwtcnVsZT0ibm9uemVybyI+PC9wYXRoPjwvc3ZnPg==" alt="" width="24" height="24">Claude</label>
+<div class="file-control"><input aria-label="Claude files" aria-describedby="claude-help" type="file" id="claude" accept=".zip,.json" multiple><span aria-hidden="true">Choose files</span></div>
+<div class="provider-help" id="claude-help">Account export ZIP or conversations JSON. <a href="https://claude.ai/settings/data-privacy-controls" target="_blank" rel="noopener noreferrer">Claude settings</a></div><div class="file-state" id="claude-state" role="status"></div>
+</div>
+<div class="provider" style="--accent:#aebaff">
+<label class="provider-name" for="gemini"><img class="provider-logo" src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkdlbWluaTwvdGl0bGU+PHBhdGggZD0iTTIwLjYxNiAxMC44MzVhMTQuMTQ3IDE0LjE0NyAwIDAxLTQuNDUtMy4wMDEgMTQuMTExIDE0LjExMSAwIDAxLTMuNjc4LTYuNDUyLjUwMy41MDMgMCAwMC0uOTc1IDAgMTQuMTM0IDE0LjEzNCAwIDAxLTMuNjc5IDYuNDUyIDE0LjE1NSAxNC4xNTUgMCAwMS00LjQ1IDMuMDAxYy0uNjUuMjgtMS4zMTguNTA1LTIuMDAyLjY3OGEuNTAyLjUwMiAwIDAwMCAuOTc1Yy42ODQuMTcyIDEuMzUuMzk3IDIuMDAyLjY3N2ExNC4xNDcgMTQuMTQ3IDAgMDE0LjQ1IDMuMDAxIDE0LjExMiAxNC4xMTIgMCAwMTMuNjc5IDYuNDUzLjUwMi41MDIgMCAwMC45NzUgMGMuMTcyLS42ODUuMzk3LTEuMzUxLjY3Ny0yLjAwM2ExNC4xNDUgMTQuMTQ1IDAgMDEzLjAwMS00LjQ1IDE0LjExMyAxNC4xMTMgMCAwMTYuNDUzLTMuNjc4LjUwMy41MDMgMCAwMDAtLjk3NSAxMy4yNDUgMTMuMjQ1IDAgMDEtMi4wMDMtLjY3OHoiIGZpbGw9IiMzMTg2RkYiPjwvcGF0aD48cGF0aCBkPSJNMjAuNjE2IDEwLjgzNWExNC4xNDcgMTQuMTQ3IDAgMDEtNC40NS0zLjAwMSAxNC4xMTEgMTQuMTExIDAgMDEtMy42NzgtNi40NTIuNTAzLjUwMyAwIDAwLS45NzUgMCAxNC4xMzQgMTQuMTM0IDAgMDEtMy42NzkgNi40NTIgMTQuMTU1IDE0LjE1NSAwIDAxLTQuNDUgMy4wMDFjLS42NS4yOC0xLjMxOC41MDUtMi4wMDIuNjc4YS41MDIuNTAyIDAgMDAwIC45NzVjLjY4NC4xNzIgMS4zNS4zOTcgMi4wMDIuNjc3YTE0LjE0NyAxNC4xNDcgMCAwMTQuNDUgMy4wMDEgMTQuMTEyIDE0LjExMiAwIDAxMy42NzkgNi40NTMuNTAyLjUwMiAwIDAwLjk3NSAwYy4xNzItLjY4NS4zOTctMS4zNTEuNjc3LTIuMDAzYTE0LjE0NSAxNC4xNDUgMCAwMTMuMDAxLTQuNDUgMTQuMTEzIDE0LjExMyAwIDAxNi40NTMtMy42NzguNTAzLjUwMyAwIDAwMC0uOTc1IDEzLjI0NSAxMy4yNDUgMCAwMS0yLjAwMy0uNjc4eiIgZmlsbD0idXJsKCNsb2JlLWljb25zLWdlbWluaS0wLV9SXzBfKSI+PC9wYXRoPjxwYXRoIGQ9Ik0yMC42MTYgMTAuODM1YTE0LjE0NyAxNC4xNDcgMCAwMS00LjQ1LTMuMDAxIDE0LjExMSAxNC4xMTEgMCAwMS0zLjY3OC02LjQ1Mi41MDMuNTAzIDAgMDAtLjk3NSAwIDE0LjEzNCAxNC4xMzQgMCAwMS0zLjY3OSA2LjQ1MiAxNC4xNTUgMTQuMTU1IDAgMDEtNC40NSAzLjAwMWMtLjY1LjI4LTEuMzE4LjUwNS0yLjAwMi42NzhhLjUwMi41MDIgMCAwMDAgLjk3NWMuNjg0LjE3MiAxLjM1LjM5NyAyLjAwMi42NzdhMTQuMTQ3IDE0LjE0NyAwIDAxNC40NSAzLjAwMSAxNC4xMTIgMTQuMTEyIDAgMDEzLjY3OSA2LjQ1My41MDIuNTAyIDAgMDAuOTc1IDBjLjE3Mi0uNjg1LjM5Ny0xLjM1MS42NzctMi4wMDNhMTQuMTQ1IDE0LjE0NSAwIDAxMy4wMDEtNC40NSAxNC4xMTMgMTQuMTEzIDAgMDE2LjQ1My0zLjY3OC41MDMuNTAzIDAgMDAwLS45NzUgMTMuMjQ1IDEzLjI0NSAwIDAxLTIuMDAzLS42Nzh6IiBmaWxsPSJ1cmwoI2xvYmUtaWNvbnMtZ2VtaW5pLTEtX1JfMF8pIj48L3BhdGg+PHBhdGggZD0iTTIwLjYxNiAxMC44MzVhMTQuMTQ3IDE0LjE0NyAwIDAxLTQuNDUtMy4wMDEgMTQuMTExIDE0LjExMSAwIDAxLTMuNjc4LTYuNDUyLjUwMy41MDMgMCAwMC0uOTc1IDAgMTQuMTM0IDE0LjEzNCAwIDAxLTMuNjc5IDYuNDUyIDE0LjE1NSAxNC4xNTUgMCAwMS00LjQ1IDMuMDAxYy0uNjUuMjgtMS4zMTguNTA1LTIuMDAyLjY3OGEuNTAyLjUwMiAwIDAwMCAuOTc1Yy42ODQuMTcyIDEuMzUuMzk3IDIuMDAyLjY3N2ExNC4xNDcgMTQuMTQ3IDAgMDE0LjQ1IDMuMDAxIDE0LjExMiAxNC4xMTIgMCAwMTMuNjc5IDYuNDUzLjUwMi41MDIgMCAwMC45NzUgMGMuMTcyLS42ODUuMzk3LTEuMzUxLjY3Ny0yLjAwM2ExNC4xNDUgMTQuMTQ1IDAgMDEzLjAwMS00LjQ1IDE0LjExMyAxNC4xMTMgMCAwMTYuNDUzLTMuNjc4LjUwMy41MDMgMCAwMDAtLjk3NSAxMy4yNDUgMTMuMjQ1IDAgMDEtMi4wMDMtLjY3OHoiIGZpbGw9InVybCgjbG9iZS1pY29ucy1nZW1pbmktMi1fUl8wXykiPjwvcGF0aD48ZGVmcz48bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJsb2JlLWljb25zLWdlbWluaS0wLV9SXzBfIiB4MT0iNyIgeDI9IjExIiB5MT0iMTUuNSIgeTI9IjEyIj48c3RvcCBzdG9wLWNvbG9yPSIjMDhCOTYyIj48L3N0b3A+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDhCOTYyIiBzdG9wLW9wYWNpdHk9IjAiPjwvc3RvcD48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImxvYmUtaWNvbnMtZ2VtaW5pLTEtX1JfMF8iIHgxPSI4IiB4Mj0iMTEuNSIgeTE9IjUuNSIgeTI9IjExIj48c3RvcCBzdG9wLWNvbG9yPSIjRjk0NTQzIj48L3N0b3A+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRjk0NTQzIiBzdG9wLW9wYWNpdHk9IjAiPjwvc3RvcD48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImxvYmUtaWNvbnMtZ2VtaW5pLTItX1JfMF8iIHgxPSIzLjUiIHgyPSIxNy41IiB5MT0iMTMuNSIgeTI9IjEyIj48c3RvcCBzdG9wLWNvbG9yPSIjRkFCQzEyIj48L3N0b3A+PHN0b3Agb2Zmc2V0PSIuNDYiIHN0b3AtY29sb3I9IiNGQUJDMTIiIHN0b3Atb3BhY2l0eT0iMCI+PC9zdG9wPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjwvc3ZnPg==" alt="" width="24" height="24">Gemini</label>
+<div class="file-control"><input aria-label="Gemini files" aria-describedby="gemini-help" type="file" id="gemini" accept=".zip,.json" multiple><span aria-hidden="true">Choose files</span></div>
+<div class="provider-help" id="gemini-help">Takeout ZIP with Gemini Apps activity, or MyActivity.json</div><div class="file-state" id="gemini-state" role="status"></div>
+</div>
+<div class="provider" style="--accent:#fbe39c">
+<label class="provider-name" for="opencode"><img class="provider-logo" src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMjExNzM1IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGhlaWdodD0iMWVtIiBzdHlsZT0iZmxleDpub25lO2xpbmUtaGVpZ2h0OjEiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjFlbSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+b3BlbmNvZGU8L3RpdGxlPjxwYXRoIGQ9Ik0xNiA2SDh2MTJoOFY2em00IDE2SDRWMmgxNnYyMHoiPjwvcGF0aD48L3N2Zz4=" alt="" width="24" height="24">OpenCode</label>
+<div class="file-control"><input aria-label="OpenCode files" aria-describedby="opencode-help" type="file" id="opencode" accept=".zip,.json" multiple><span aria-hidden="true">Choose files</span></div>
+<div class="provider-help" id="opencode-help">Session ZIP or JSON from <code>opencode session export</code>. <a href="https://opencode-studio.micr.dev/" target="_blank" rel="noopener noreferrer">OpenCode Studio</a></div><div class="file-state" id="opencode-state" role="status"></div>
+</div>
+</div>
+<details class="prompt-panel">
+<summary>Get OpenCode stats with a prompt</summary>
+<p class="small">Paste the prompt into an OpenCode chat with access to your history, then paste its JSON reply here. Use the reply or session files.</p>
+<div class="prompt-fields">
+<label>Prompt<textarea id="opencode-prompt" rows="5" readonly spellcheck="false"></textarea></label>
+<label>OpenCode JSON results<textarea id="opencode-result" rows="5" spellcheck="false" placeholder='{"provider":"opencode", …}'></textarea></label>
+</div>
+<button class="secondary" id="copy-opencode" type="button">Copy prompt</button> <span id="copy-status" class="small" role="status"></span>
+</details>
+</section>
+<aside class="settings" aria-labelledby="settings-title">
+<h2 id="settings-title">Build your recap</h2>
+<label class="year-label">Year <input id="year" type="number" min="2000" max="2099" required></label>
+<button id="generate">Build recap</button>
+<button class="secondary" id="demo" type="button">Try with sample data</button>
+<p class="small">Browse your story, compare assistants, and save a summary.</p>
+<p id="status" role="status" aria-live="polite"></p>
+</aside>
+</form>
+<section id="results" hidden aria-label="Year in review">
+<div class="actions"><h2 id="heading" tabindex="-1"></h2><label>View <select id="view"></select></label><button class="secondary" id="save" type="button">Save summary JSON</button><button id="story-open" type="button">Play recap</button></div>
+<div class="stats" id="stats"></div><div class="panel" id="breakdown"></div><div class="panel"><h3>Activity by day</h3><div class="days" id="days" tabindex="0" role="region" aria-label="Scrollable daily activity calendar"></div><p class="small" id="coverage"></p></div>
+</section>
+</main>
+<dialog id="story" aria-labelledby="story-title">
+<div class="story-chrome"><p id="story-position"></p><form method="dialog"><button class="secondary" type="submit" value="close">Close</button></form></div>
+<div class="story-slide" aria-live="polite"><h2 id="story-title"></h2><strong id="story-value"></strong><p id="story-caption"></p></div>
+<div class="story-nav"><button class="secondary" id="story-previous" type="button">Back</button><button id="story-next" type="button">Next</button></div>
+</dialog>
+<script>
+const providers = {
+  chatgpt: ['ChatGPT', '#278566'], claude: ['Claude', '#bc5b3e'],
+  gemini: ['Gemini', '#6253ba'], opencode: ['OpenCode', '#856717']
+};
+const byId = id => document.getElementById(id);
+const decoder = new TextDecoder();
+const isoDay = milliseconds => new Date(milliseconds).toISOString().slice(0, 10);
+const fmt = value => value.toLocaleString();
+const make = (tag, text) => Object.assign(document.createElement(tag), {textContent: text});
+const dateMs = value => typeof value === 'number'
+  ? (Math.abs(value) < 1e11 ? value * 1000 : value) : Date.parse(value);
+const json = bytes => JSON.parse(decoder.decode(bytes));
+const asList = value => Array.isArray(value) ? value : value ? [value] : [];
+const patterns = {
+  chatgpt: /(?:^|\/)conversations(?:[-_]\d+)?\.json$/i,
+  claude: /(?:^|\/)conversations\.json$/i,
+  gemini: /(?:^|\/)Gemini Apps\/MyActivity(?:[-_]\d+)?\.json$/i,
+  opencode: /\.json$/i
+};
+
+async function readInputs(file, provider) {
+  if (!file.name.toLowerCase().endsWith('.zip')) return [JSON.parse(await file.text())];
+  const tail = await file.slice(Math.max(0, file.size - 65557)).arrayBuffer();
+  const end = new DataView(tail);
+  let eocd = end.byteLength - 22;
+  while (eocd >= 0 && (end.getUint32(eocd, true) !== 0x06054b50 ||
+      eocd + 22 + end.getUint16(eocd + 20, true) !== end.byteLength)) eocd--;
+  if (eocd < 0) throw new Error('This ZIP is incomplete or invalid.');
+  const size = end.getUint32(eocd + 12, true);
+  const offset = end.getUint32(eocd + 16, true);
+  if (size === 0xffffffff || offset === 0xffffffff) throw new Error('Extract this ZIP64 archive and select its JSON files.');
+  const directory = await file.slice(offset, offset + size).arrayBuffer();
+  const entries = new DataView(directory);
+  const selected = [];
+  for (let cursor = 0; cursor < directory.byteLength;) {
+    if (entries.getUint32(cursor, true) !== 0x02014b50) throw new Error('Invalid ZIP directory.');
+    const length = entries.getUint16(cursor + 28, true);
+    const name = decoder.decode(new Uint8Array(directory, cursor + 46, length));
+    if (patterns[provider].test(name) && !name.startsWith('__MACOSX/')) {
+      selected.push({name, method: entries.getUint16(cursor + 10, true), size: entries.getUint32(cursor + 20, true),
+        offset: entries.getUint32(cursor + 42, true)});
+    }
+    cursor += 46 + length + entries.getUint16(cursor + 30, true) + entries.getUint16(cursor + 32, true);
+  }
+  if (!selected.length) throw new Error('No matching activity JSON was found in the ZIP.');
+  const data = [];
+  for (const entry of selected.sort((a,b) => a.name.localeCompare(b.name))) {
+    const header = new DataView(await file.slice(entry.offset, entry.offset + 30).arrayBuffer());
+    if (header.getUint32(0, true) !== 0x04034b50) throw new Error('Invalid ZIP entry.');
+    const start = entry.offset + 30 + header.getUint16(26, true) + header.getUint16(28, true);
+    const body = file.slice(start, start + entry.size);
+    if (entry.method === 0) data.push(json(await body.arrayBuffer()));
+    else if (entry.method === 8) data.push(json(await new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()));
+    else throw new Error('Extract this ZIP and select its JSON files.');
+  }
+  return data;
+}
+
+function openCodeSummary(doc, year) {
+  if (doc.year !== year) throw new Error('The OpenCode summary is for a different year.');
+  const validCount = count => Number.isSafeInteger(count) && count >= 0;
+  if (!validCount(doc.prompts) || !validCount(doc.sessions) || doc.sessions > doc.prompts ||
+      !doc.promptsByDay || typeof doc.promptsByDay !== 'object' || Array.isArray(doc.promptsByDay)) {
+    throw new Error('Expected prompt and session counts and a promptsByDay object.');
+  }
+  const days = Object.create(null);
+  let total = 0;
+  for (const [day, count] of Object.entries(doc.promptsByDay)) {
+    const time = Date.parse(day);
+    if (!day.startsWith(year + '-') || !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+        !Number.isFinite(time) || isoDay(time) !== day || !validCount(count)) {
+      throw new Error('Each activity entry needs a valid date in the selected year and a whole count.');
+    }
+    if (count) days[day] = count;
+    total += count;
+  }
+  if (total !== doc.prompts) throw new Error('Daily counts do not add up to the prompt total.');
+  return {total, days, threads: doc.sessions,
+    coverageNote: typeof doc.coverageNote === 'string' ? doc.coverageNote.trim() : ''};
+}
+
+function parseOpenCodeReply(reply) {
+  const block = reply.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  const doc = JSON.parse(block ? block[1] : reply);
+  if (doc?.provider !== 'opencode') throw new Error('Paste the OpenCode JSON reply with provider set to opencode.');
+  return doc;
+}
+
+function aggregate(provider, documents, year) {
+  if (provider === 'opencode' && documents.some(doc => doc?.provider === 'opencode')) {
+    if (documents.length !== 1) throw new Error('Choose one OpenCode summary or use session files to avoid counting the same activity twice.');
+    return openCodeSummary(documents[0], year);
+  }
+  const days = Object.create(null);
+  const seen = new Set();
+  const seenConversations = new Set();
+  const threads = new Set();
+  let total = 0;
+  let threadCount = 0;
+  let summaryUsed = false;
+  function add(timestamp, id, thread) {
+    const time = dateMs(timestamp);
+    if (!Number.isFinite(time) || seen.has(id)) return;
+    const day = isoDay(time);
+    if (!day.startsWith(year + '-')) return;
+    seen.add(id);
+    days[day] = (days[day] || 0) + 1;
+    total++;
+    if (thread) threads.add(thread);
+  }
+  for (const doc of documents) {
+    if (doc?.totals && doc?.heat && provider !== 'opencode') {
+      if (documents.length !== 1) throw new Error('Choose a single Wrapped summary or use raw exports.');
+      if (doc.year !== year) throw new Error('The Wrapped summary is for a different year.');
+      summaryUsed = true;
+      for (const [day, value] of Object.entries(doc.heat)) {
+        if (day.startsWith(year + '-') && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(value)) days[day] = value;
+      }
+      total = Number(doc.totals.prompts) || 0;
+      threadCount = Number(doc.totals.chats || doc.totals.sessions) || 0;
+      continue;
+    }
+    if (provider === 'opencode') {
+      for (const session of asList(doc)) {
+        if (!Array.isArray(session?.messages)) continue;
+        const thread = session.info?.id || session.id;
+        for (const message of session.messages) {
+          const info = message?.info || message;
+          if (info?.role === 'user' || info?.type === 'user') add(info.time?.created, info.id || JSON.stringify(info), info.sessionID || thread);
+        }
+      }
+      continue;
+    }
+    for (const record of asList(doc?.conversations || doc)) {
+      if (!record || typeof record !== 'object') continue;
+      if (provider === 'gemini') {
+        const match = typeof record.title === 'string' && record.title.match(/^Prompted\s+([\s\S]+)$/i);
+        if (match && (!record.header || /gemini|bard/i.test(record.header))) add(record.time, record.time + '|' + match[1]);
+      } else if (provider === 'claude') {
+        for (const message of asList(record.chat_messages)) {
+          if (['user', 'human'].includes(message?.sender || message?.role)) {
+            add(message.created_at, message.uuid || JSON.stringify(message), record.uuid || record.id);
+          }
+        }
+      } else if (record.mapping && typeof record.mapping === 'object') {
+        const thread = record.conversation_id || record.id;
+        if (thread && seenConversations.has(thread)) continue;
+        if (thread) seenConversations.add(thread);
+        const mapping = record.mapping;
+        const visited = new Set();
+        let key = record.current_node;
+        if (!key) {
+          const parents = new Set(Object.values(mapping).map(node => node?.parent));
+          key = Object.keys(mapping).filter(id => !parents.has(id))
+            .sort((a, b) => (mapping[b]?.message?.create_time || 0) - (mapping[a]?.message?.create_time || 0))[0];
+        }
+        while (Object.hasOwn(mapping, key) && !visited.has(key)) {
+          visited.add(key);
+          const node = mapping[key];
+          const message = node?.message;
+          if (message?.author?.role === 'user' && !message.metadata?.is_visually_hidden_from_conversation &&
+              (!message.recipient || message.recipient === 'all') &&
+              (message.content?.parts?.length || message.metadata?.attachments?.length)) {
+            add(message.create_time ?? record.create_time, JSON.stringify([thread, message.id || key]), thread);
+          }
+          key = node?.parent;
+        }
+      }
+    }
+  }
+  const hasThreadCount = provider !== 'gemini';
+  return {total, days, threads: hasThreadCount ? (summaryUsed ? threadCount : threads.size) : null};
+}
+
+function combine(results) {
+  const days = Object.create(null);
+  let total = 0;
+  for (const result of Object.values(results)) {
+    total += result.total;
+    for (const [day, count] of Object.entries(result.days)) days[day] = (days[day] || 0) + count;
+  }
+  return {total, days};
+}
+
+function longestStreak(days) {
+  let previous = -Infinity, run = 0, longest = 0;
+  for (const date of Object.keys(days).sort()) {
+    const time = Date.parse(date);
+    run = time - previous === 86400000 ? run + 1 : 1;
+    longest = Math.max(run, longest);
+    previous = time;
+  }
+  return longest;
+}
+let current;
+byId('year').value = new Date().getFullYear();
+
+function updateOpenCodePrompt() {
+  const year = byId('year').value || new Date().getFullYear();
+  byId('opencode-prompt').value = `Make a ${year} OpenCode Wrapped summary from session history accessible on this computer, across all accessible projects.
+
+Use the installed OpenCode CLI to list and read sessions. Check the CLI help for the commands supported by this version. Count only user messages dated in ${year}, using UTC dates. Deduplicate by session ID and message ID. Count a session only if it contains at least one matching user message. Include all accessible sessions, excluding this request.
+
+Output only a JSON object in this format:
+{
+  "provider": "opencode",
+  "year": ${year},
+  "prompts": 0,
+  "sessions": 0,
+  "promptsByDay": {},
+  "coverageNote": ""
+}
+
+Use YYYY-MM-DD keys in promptsByDay. Its counts must sum to prompts. If some history is unavailable, explain the limitation in coverageNote. If you cannot access any session history, say so instead of reporting zero usage.
+
+Return only aggregate counts. Do not include prompt text, replies, session IDs, project names, file paths, or credentials. Do not upload or share anything, and do not modify session history.`;
+  byId('copy-status').textContent = '';
+}
+updateOpenCodePrompt();
+byId('year').addEventListener('input', updateOpenCodePrompt);
+byId('copy-opencode').addEventListener('click', async () => {
+  const prompt = byId('opencode-prompt');
+  try {
+    await navigator.clipboard.writeText(prompt.value);
+    byId('copy-status').textContent = 'Copied.';
+  } catch {
+    prompt.focus();
+    prompt.select();
+    byId('copy-status').textContent = 'Prompt selected. Copy it using your browser.';
+  }
+});
+
+function render() {
+  const {year, reports} = current;
+  const key = byId('view').value;
+  const results = key === 'all' ? reports : {[key]: reports[key]};
+  const combined = combine(results);
+  const title = key === 'all' ? 'Overall' : providers[key][0];
+  byId('heading').textContent = (current.sample ? 'Sample recap · ' : '') + title + ' · ' + year;
+  const stats = [['Prompts', combined.total], ['Active days', Object.keys(combined.days).length],
+    ['Longest streak (days)', longestStreak(combined.days)]];
+  if (key !== 'all' && reports[key].threads !== null) stats.push(['Chats or sessions', reports[key].threads]);
+  byId('stats').replaceChildren(...stats.map(([label, count]) => {
+    const article = make('article', '');
+    article.append(make('strong', fmt(count)), make('span', label));
+    return article;
+  }));
+  const breakdown = byId('breakdown');
+  breakdown.replaceChildren(make('h3', key === 'all' ? 'Prompts by assistant' : 'Share of imported prompts'));
+  for (const [provider, report] of Object.entries(results).sort((a,b) => b[1].total - a[1].total)) {
+    const percentage = current.total ? Math.round(report.total / current.total * 100) : 0;
+    const bar = make('div', '');
+    bar.className = 'bar';
+    const fill = make('span', '');
+    fill.style.setProperty('--accent', providers[provider][1]);
+    fill.style.width = percentage + '%';
+    bar.append(fill);
+    breakdown.append(make('p', providers[provider][0] + ' · ' + fmt(report.total) + ' prompts · ' + percentage + '%'), bar);
+  }
+  const heat = byId('days');
+  const fragment = document.createDocumentFragment();
+  const max = Math.max(1, ...Object.values(combined.days));
+  for (let time = Date.UTC(year, 0, 1); time < Date.UTC(year + 1, 0, 1); time += 86400000) {
+    const day = isoDay(time);
+    const count = combined.days[day] || 0;
+    const cell = make('span', '');
+    cell.className = 'day';
+    cell.title = day + ' · ' + count + ' prompts';
+    if (count) cell.style.background = 'hsl(256 79% ' + (73 - Math.round(29 * count / max)) + '%)';
+    fragment.append(cell);
+  }
+  heat.replaceChildren(fragment);
+  const dates = Object.keys(combined.days).sort();
+  const coverage = dates.length ? dates[0] + ' to ' + dates.at(-1) + ' · UTC for raw exports and OpenCode summaries' : '';
+  const note = results.opencode?.coverageNote;
+  byId('coverage').textContent = [coverage, note && 'OpenCode · ' + note].filter(Boolean).join(' — ');
+}
+
+function showReports(year, reports, sample = false) {
+  current = {year, reports, total: combine(reports).total, sample};
+  const select = byId('view');
+  select.replaceChildren(new Option('Overall', 'all'), ...Object.keys(reports).map(id => new Option(providers[id][0], id)));
+  select.value = Object.keys(reports).length === 1 ? Object.keys(reports)[0] : 'all';
+  byId('results').hidden = false;
+  render();
+  const heading = byId('heading');
+  heading.focus();
+  heading.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+}
+
+for (const provider of Object.keys(providers)) {
+  byId(provider).addEventListener('change', () => {
+    const files = byId(provider).files;
+    byId(provider + '-state').textContent = files.length === 1 ? files[0].name : files.length ? files.length + ' files selected' : '';
+  });
+}
+
+byId('demo').addEventListener('click', () => {
+  if (!byId('year').reportValidity()) return;
+  const year = Number(byId('year').value);
+  const dataset = [[42, 16, 5, 28, 54, 37, 22], [15, 23, 6, 12], [8, 24, 31], [29, 13, 19, 32, 63]];
+  const reports = Object.fromEntries(Object.keys(providers).map((provider, i) => {
+    const days = Object.fromEntries(dataset[i].map((count, j) => [isoDay(Date.UTC(year, i * 2 + 1, 4 + j)), count]));
+    return [provider, {days, total: dataset[i].reduce((sum, count) => sum + count, 0), threads: provider === 'gemini' ? null : dataset[i].length}];
+  }));
+  byId('status').className = '';
+  byId('status').textContent = '';
+  showReports(year, reports, true);
+});
+
+const story = byId('story');
+let slides = [];
+let slide = 0;
+let storyAnimation;
+function showSlide(direction) {
+  const [title, value, caption] = slides[slide];
+  byId('story-position').textContent = (current.sample ? 'Sample recap · ' : '') + (slide + 1) + ' / ' + slides.length;
+  byId('story-title').textContent = title;
+  byId('story-value').textContent = value;
+  byId('story-caption').textContent = caption;
+  byId('story-previous').disabled = slide === 0;
+  byId('story-next').textContent = slide === slides.length - 1 ? 'View summary' : 'Next';
+  storyAnimation?.cancel();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    storyAnimation = story.querySelector('.story-slide').animate(
+      [{opacity: .3, translate: (direction * 18) + 'px'}, {opacity: 1, translate: '0px'}],
+      {duration: 310, easing: 'cubic-bezier(.45,0,.2,1)'});
+  }
+}
+function nextSlide() {
+  if (slide === slides.length - 1) story.close();
+  else { slide++; showSlide(1); }
+}
+function previousSlide() {
+  if (slide > 0) { slide--; showSlide(-1); }
+}
+byId('story-open').addEventListener('click', () => {
+  const key = byId('view').value;
+  const reports = key === 'all' ? current.reports : {[key]: current.reports[key]};
+  const data = combine(reports);
+  const [top, best] = Object.entries(reports).sort((a,b) => b[1].total - a[1].total)[0];
+  slides = [
+    ['Your year in prompts', fmt(data.total), 'Prompts in ' + current.year + '.'],
+    ['Days you checked in', fmt(Object.keys(data.days).length), 'Days with at least one prompt.'],
+    ['Your longest streak', fmt(longestStreak(data.days)), 'Consecutive days with a prompt.'],
+    ...(Object.keys(reports).length > 1 ? [['Your most-used assistant', providers[top][0], fmt(best.total) + ' prompts.']] : [])
+  ];
+  slide = 0;
+  story.showModal();
+  showSlide(1);
+});
+byId('story-next').addEventListener('click', nextSlide);
+byId('story-previous').addEventListener('click', previousSlide);
+story.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    event.preventDefault();
+    if (event.key === 'ArrowRight') nextSlide();
+    else previousSlide();
+  }
+});
+
+byId('imports').addEventListener('submit', async event => {
+  event.preventDefault();
+  const year = Number(byId('year').value);
+  const button = byId('generate');
+  const status = byId('status');
+  button.disabled = true;
+  button.textContent = 'Building…';
+  byId('demo').disabled = true;
+  status.className = '';
+  status.textContent = 'Reading your exports…';
+  byId('results').hidden = true;
+  const reports = {};
+  const errors = [];
+  for (const [provider, [label]] of Object.entries(providers)) {
+    const files = [...byId(provider).files];
+    const reply = provider === 'opencode' ? byId('opencode-result').value.trim() : '';
+    if (!files.length && !reply) continue;
+    try {
+      if (files.length && reply) throw new Error('Use either the pasted summary or the uploaded files.');
+      const documents = reply ? [parseOpenCodeReply(reply)] : [];
+      for (const file of files) documents.push(...await readInputs(file, provider));
+      const report = aggregate(provider, documents, year);
+      if (report.total) reports[provider] = report;
+      else errors.push(label + ' · No supported prompts found for ' + year + '.');
+    } catch (error) {
+      errors.push(label + ' · ' + error.message);
+    }
+  }
+  button.disabled = false;
+  button.textContent = 'Build recap';
+  byId('demo').disabled = false;
+  status.textContent = errors.join(' ') || (Object.keys(reports).length ? '' : 'Select at least one export.');
+  status.className = errors.length ? 'error' : '';
+  if (!Object.keys(reports).length) return;
+  showReports(year, reports);
+});
+byId('view').addEventListener('change', render);
+byId('save').addEventListener('click', () => {
+  const selected = byId('view').value;
+  const reports = selected === 'all' ? current.reports : {[selected]: current.reports[selected]};
+  const summary = {year: current.year, ...(current.sample ? {sample: true} : {}), overall: combine(reports), providers: reports};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(summary,null,2)], {type:'application/json'}));
+  const link = make('a', '');
+  link.href = url;
+  link.download = (selected === 'all' ? 'ai' : selected) + '-wrapped-' + current.year + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+</script>
+</body>
+</html>
